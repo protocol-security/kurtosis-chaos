@@ -1,3 +1,5 @@
+//go:build e2e
+
 package kurtosis_test
 
 import (
@@ -40,10 +42,9 @@ func TestClient_CreateEnclave_Fresh_E2E(t *testing.T) {
 	client, err := newTestClient(t, ctx, "create-fresh-enclave-e2e")
 	require.NoError(t, err)
 
-	_ = client.DestroyEnclave(ctx)
 	t.Cleanup(func() { _ = client.DestroyEnclave(ctx) })
 
-	//require.NoError(t, client.CreateEnclave(ctx), "create enclave should succeed")
+	//require.NoError(t, client.(ctx), "create enclave should succeed")
 
 	exists, err := client.EnclaveExists(ctx)
 	require.NoError(t, err)
@@ -67,7 +68,6 @@ func TestClient_CreateEnclave_AfterDestroy_Retries_E2E(t *testing.T) {
 	client, err := newTestClient(t, ctx, enclaveName)
 	engine := kurtosis.NewEngine()
 
-	_ = client.DestroyEnclave(ctx)
 	t.Cleanup(func() { _ = client.DestroyEnclave(ctx) })
 
 	// Create and destroy to put the namespace into Terminating state.
@@ -78,10 +78,6 @@ func TestClient_CreateEnclave_AfterDestroy_Retries_E2E(t *testing.T) {
 	_, err = engine.CreateEnclave(ctx, enclaveName)
 	require.True(t, kurtosis.IsNamespaceBeingDeleted(err, enclaveName),
 		"raw engine create should return namespace-being-deleted error, got: %v", err)
-
-	// Client.CreateEnclave retries — should succeed once the namespace is gone.
-	//require.NoError(t, client.CreateEnclave(ctx),
-	//	"client create should succeed via backoff retry")
 
 	exists, err := client.EnclaveExists(ctx)
 	require.NoError(t, err)
@@ -103,7 +99,6 @@ func TestClient_StartPackage_E2E(t *testing.T) {
 		kurtosis.WithPackageConfig(pkgConfig.String()),
 	)
 
-	_ = client.DestroyEnclave(ctx)
 	t.Cleanup(func() { _ = client.DestroyEnclave(ctx) })
 
 	//require.NoError(t, client.CreateEnclave(ctx), "create enclave should succeed")
@@ -131,7 +126,6 @@ func TestClient_GetService_E2E(t *testing.T) {
 	ctx := setupTestContext(t)
 	client, err := newTestClient(t, ctx, "get-service-e2e")
 
-	_ = client.DestroyEnclave(ctx)
 	t.Cleanup(func() { _ = client.DestroyEnclave(ctx) })
 
 	//require.NoError(t, client.CreateEnclave(ctx), "create enclave")
