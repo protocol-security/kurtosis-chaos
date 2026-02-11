@@ -1,0 +1,15 @@
+name: io-latency-template
+chaos:
+  duration:
+    value: 1m
+  io:
+    impact-selector:
+      pod-labels:
+        test-label-1: test-value-1
+    volume-path: /var/test
+    path: /var/test/*
+    percent:
+      value: 50
+    latency:
+      delay:
+        value: 100ms

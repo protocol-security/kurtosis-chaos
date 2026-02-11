@@ -1,0 +1,23 @@
+name: network-bandwidth-template
+templateType: NetworkChaos
+deadline: 10s
+networkChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  action: bandwidth
+  bandwidth:
+    rate: 1mbps
+    limit: 1
+    buffer: 1
+  direction: both
+  target:
+    selector:
+      namespaces:
+        - test-namespace
+      labelSelectors:
+        test-label-2: test-value-2
+    mode: all

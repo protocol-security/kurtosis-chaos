@@ -1,0 +1,30 @@
+# Session config for the example experiments.
+#
+# The test package spins up two nginx pods (server-1, server-2) with the label
+# "app=test-server". Workflows target pods via this label or by service name.
+#
+# Run from the repository root:
+#   kurtosis-chaos session run \
+#     -c examples/session/config.yaml \
+#     -w examples/session/stress-workflow.yaml \
+#     -e example-enclave \
+#     -o ./experiment-output
+kurtosis:
+  package-id: ./testutil/testing-package
+  package-config: |
+    package: ./testutil/testing-package
+    services:
+      - name: server-1
+        image: nginx:latest
+        ports:
+          http: 80
+        labels:
+          app: test-server
+          tier: default
+      - name: server-2
+        image: nginx:latest
+        ports:
+          http: 80
+        labels:
+          app: test-server
+          tier: default

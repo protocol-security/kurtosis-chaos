@@ -1,0 +1,14 @@
+name: stress-memory-template
+templateType: StressChaos
+deadline: 10s
+stressChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  stressors:
+    memory:
+      workers: 1
+      size: 25%

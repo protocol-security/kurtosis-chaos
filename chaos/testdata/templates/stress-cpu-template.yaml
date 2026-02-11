@@ -1,0 +1,14 @@
+name: stress-cpu-template
+templateType: StressChaos
+deadline: 10s
+stressChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  stressors:
+    cpu:
+      workers: 1
+      load: 25

@@ -1,0 +1,148 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Workflow
+metadata:
+  namespace: test-namespace
+  name: workflow-all-network-templates
+spec:
+  entry: workflow-all-network-templates-entry
+  templates:
+    - name: workflow-all-network-templates-entry
+      templateType: Serial
+      children:
+        - network-partition-template
+        - network-loss-template
+        - network-delay-template
+        - network-duplicate-template
+        - network-corrupt-template
+        - network-bandwidth-template
+    - name: network-partition-template
+      templateType: NetworkChaos
+      deadline: 10s
+      networkChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: partition
+        direction: both
+        target:
+          selector:
+            namespaces:
+              - test-namespace
+            labelSelectors:
+              test-label-2: test-value-2
+          mode: all
+    - name: network-loss-template
+      templateType: NetworkChaos
+      deadline: 10s
+      networkChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: loss
+        loss:
+          loss: '50'
+          correlation: '50'
+        direction: both
+        target:
+          selector:
+            namespaces:
+              - test-namespace
+            labelSelectors:
+              test-label-2: test-value-2
+          mode: all
+    - name: network-delay-template
+      templateType: NetworkChaos
+      deadline: 10s
+      networkChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: delay
+        delay:
+          latency: 2ms
+          correlation: '50'
+          jitter: 1ms
+        direction: both
+        target:
+          selector:
+            namespaces:
+              - test-namespace
+            labelSelectors:
+              test-label-2: test-value-2
+          mode: all
+    - name: network-duplicate-template
+      templateType: NetworkChaos
+      deadline: 10s
+      networkChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: duplicate
+        duplicate:
+          duplicate: '50'
+          correlation: '50'
+        direction: both
+        target:
+          selector:
+            namespaces:
+              - test-namespace
+            labelSelectors:
+              test-label-2: test-value-2
+          mode: all
+    - name: network-corrupt-template
+      templateType: NetworkChaos
+      deadline: 10s
+      networkChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: corrupt
+        corrupt:
+          corrupt: '50'
+          correlation: '50'
+        direction: both
+        target:
+          selector:
+            namespaces:
+              - test-namespace
+            labelSelectors:
+              test-label-2: test-value-2
+          mode: all
+    - name: network-bandwidth-template
+      templateType: NetworkChaos
+      deadline: 10s
+      networkChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: bandwidth
+        bandwidth:
+          rate: 1mbps
+          limit: 1
+          buffer: 1
+        direction: both
+        target:
+          selector:
+            namespaces:
+              - test-namespace
+            labelSelectors:
+              test-label-2: test-value-2
+          mode: all

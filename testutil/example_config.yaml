@@ -1,0 +1,16 @@
+package: github.com/protocol-security/kurtosis-chaos-testing-package
+services:
+  - name: "server-1"
+    image: "nginx:latest"
+    ports:
+      http: 80
+    labels:
+      label-1: "value-1"
+      label-2: "value-2"
+  - name: "server-2"
+    image: "nginx:latest"
+    ports:
+      http: 80
+    labels:
+      label-1: "value-1"
+      label-2: "value-2"

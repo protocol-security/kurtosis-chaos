@@ -1,0 +1,15 @@
+name: stress-cpu-range-template
+chaos:
+  duration:
+    value: 2m
+  stress:
+    impact-selector:
+      pod-labels:
+        app: test-app
+    cpu:
+      workers:
+        min: 2
+        max: 8
+      load-percent:
+        min: 20
+        max: 80

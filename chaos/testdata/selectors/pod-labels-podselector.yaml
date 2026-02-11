@@ -1,0 +1,6 @@
+selector:
+  namespaces:
+    - test-namespace
+  labelSelectors:
+    test-label-1: test-value-1
+mode: all

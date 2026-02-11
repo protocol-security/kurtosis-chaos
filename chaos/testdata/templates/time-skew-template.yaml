@@ -1,0 +1,13 @@
+name: time-skew-template
+templateType: TimeChaos
+deadline: 10s
+timeChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  timeOffset: '-5m0s'
+  clockIds:
+    - CLOCK_REALTIME

@@ -1,0 +1,8 @@
+selector:
+  namespaces:
+    - test-namespace
+  pods:
+    test-namespace:
+      - test-pod-1
+      - test-pod-2
+mode: all

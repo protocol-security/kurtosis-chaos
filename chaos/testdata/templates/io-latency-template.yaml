@@ -1,0 +1,15 @@
+name: io-latency-template
+templateType: IOChaos
+deadline: 10s
+ioChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  action: latency
+  delay: 100ms
+  path: /var/test/*
+  percent: 50
+  volumePath: /var/test

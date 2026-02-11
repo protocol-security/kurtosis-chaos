@@ -1,0 +1,23 @@
+name: network-delay-template
+templateType: NetworkChaos
+deadline: 10s
+networkChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  action: delay
+  delay:
+    latency: 2ms
+    correlation: '50'
+    jitter: 1ms
+  direction: both
+  target:
+    selector:
+      namespaces:
+        - test-namespace
+      labelSelectors:
+        test-label-2: test-value-2
+    mode: all

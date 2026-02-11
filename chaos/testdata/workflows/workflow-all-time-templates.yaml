@@ -1,0 +1,25 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Workflow
+metadata:
+  namespace: test-namespace
+  name: workflow-all-time-template
+spec:
+  entry: workflow-all-time-template-entry
+  templates:
+    - name: workflow-all-time-template-entry
+      templateType: Serial
+      children:
+        - time-skew-template
+    - name: time-skew-template
+      templateType: TimeChaos
+      deadline: 10s
+      timeChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        timeOffset: '-5m0s'
+        clockIds:
+          - CLOCK_REALTIME

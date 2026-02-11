@@ -1,0 +1,13 @@
+name: stress-cpu-template
+chaos:
+  duration:
+    value: 1m
+  stress:
+      impact-selector:
+        pod-labels:
+          test-label-1: test-value-1
+      cpu:
+        workers:
+          value: 1
+        load-percent:
+          value: 25

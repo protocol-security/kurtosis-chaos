@@ -1,0 +1,11 @@
+name: pod-failure-template
+templateType: PodChaos
+deadline: 10s
+podChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  action: pod-failure

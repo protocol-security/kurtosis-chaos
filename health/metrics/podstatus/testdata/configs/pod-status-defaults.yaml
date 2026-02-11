@@ -1,0 +1,8 @@
+# Pod Status Metric - All Defaults
+# Checks that all pods in the enclave are running
+#
+# Defaults:
+#   deadline: 1m
+#   retry-duration: 15s
+
+name: pod-status

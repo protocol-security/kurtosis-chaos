@@ -1,0 +1,14 @@
+name: stress-cpu-mixed-template
+chaos:
+  duration:
+    value: 1m
+  stress:
+    impact-selector:
+      pod-labels:
+        app: test-app
+    cpu:
+      workers:
+        value: 4
+      load-percent:
+        min: 30
+        max: 70

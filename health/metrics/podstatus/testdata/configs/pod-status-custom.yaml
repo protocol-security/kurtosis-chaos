@@ -1,0 +1,6 @@
+# Pod Status Metric - Custom Parameters
+# Override deadline and retry-duration for longer checks
+
+name: pod-status
+deadline: 3m
+retry-duration: 30s

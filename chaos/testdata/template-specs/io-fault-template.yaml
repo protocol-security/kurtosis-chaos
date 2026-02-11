@@ -1,0 +1,12 @@
+name: io-fault-template
+chaos:
+  duration: 1m
+  io:
+    impact-selector:
+      pod-labels:
+        test-label-1: test-value-1
+    volume-path: /var/test
+    path: /var/test/*
+    percent: 50
+    fault:
+      errno: 5

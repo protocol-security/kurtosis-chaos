@@ -1,0 +1,9 @@
+name: pod-failure-template
+chaos:
+  duration:
+    value: 1m
+  pod:
+    impact-selector:
+      pod-labels:
+        test-label-1: test-value-1
+    failure: {}

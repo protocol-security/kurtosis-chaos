@@ -1,0 +1,36 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Workflow
+metadata:
+  namespace: test-namespace
+  name: workflow-all-pod-templates
+spec:
+  entry: workflow-all-pod-templates-entry
+  templates:
+    - name: workflow-all-pod-templates-entry
+      templateType: Serial
+      children:
+        - pod-failure-template
+        - pod-kill-template
+    - name: pod-failure-template
+      templateType: PodChaos
+      deadline: 10s
+      podChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: pod-failure
+    - name: pod-kill-template
+      templateType: PodChaos
+      deadline: 10s
+      podChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        action: pod-kill
+        gracePeriod: 60

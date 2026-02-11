@@ -1,0 +1,22 @@
+name: network-delay-range-template
+chaos:
+  duration:
+    value: 90s
+  network:
+    direction: both
+    impact-selector:
+      pod-labels:
+        service: backend
+    target-selector:
+      pod-labels:
+        service: frontend
+    delay:
+      latency:
+        min: 50ms
+        max: 200ms
+      jitter:
+        min: 10ms
+        max: 50ms
+      correlation:
+        min: 25
+        max: 75

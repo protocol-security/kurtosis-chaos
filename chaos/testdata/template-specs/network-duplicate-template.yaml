@@ -1,0 +1,17 @@
+name: network-duplicate-template
+chaos:
+  duration:
+    value: 1m
+  network:
+    direction: both
+    impact-selector:
+      pod-labels:
+        test-label-1: test-value-1
+    target-selector:
+      pod-labels:
+        test-label-2: test-value-2
+    duplicate:
+      duplicate:
+        value: 50
+      correlation:
+        value: 50

@@ -1,0 +1,12 @@
+name: pod-kill-range-template
+chaos:
+  duration:
+    value: 30s
+  pod:
+    impact-selector:
+      pod-labels:
+        tier: database
+    pod-kill:
+      grace-period:
+        min: 5s
+        max: 30s

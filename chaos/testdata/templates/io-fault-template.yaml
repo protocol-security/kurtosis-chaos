@@ -1,0 +1,15 @@
+name: io-fault-template
+templateType: IOChaos
+deadline: 10s
+ioChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  action: fault
+  errno: 5
+  path: /var/test/*
+  percent: 50
+  volumePath: /var/test

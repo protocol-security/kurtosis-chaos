@@ -1,0 +1,16 @@
+name: io-latency-range-template
+chaos:
+  duration:
+    value: 45s
+  io:
+    impact-selector:
+      pod-labels:
+        component: storage
+    volume-path: /data
+    percent:
+      min: 50
+      max: 100
+    latency:
+      delay:
+        min: 100ms
+        max: 500ms

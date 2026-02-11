@@ -1,0 +1,21 @@
+# stress-workflow applies moderate CPU stress to pods labelled "app: test-server".
+#
+# The stress is intentionally light (1 worker at 5-15% load for 30s) so the service
+# should remain healthy — this represents a happy-path chaos experiment.
+# Using min/max for load-percent causes a random value in [5, 15] to be sampled at
+# runtime, adding variance across runs.
+name: stress-workflow
+type: Serial
+elements:
+  - template:
+      chaos:
+        duration: "30s"
+        stress:
+          impact-selector:
+            pod-labels:
+              app: test-server
+          cpu:
+            workers: 1
+            load-percent:
+              min: 5
+              max: 15

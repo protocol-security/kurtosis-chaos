@@ -1,0 +1,19 @@
+name: network-bandwidth-range-template
+chaos:
+  duration:
+    value: 2m
+  network:
+    direction: to
+    impact-selector:
+      pod-labels:
+        app: bandwidth-test
+    bandwidth:
+      rate:
+        min: 1mbps
+        max: 10mbps
+      limit:
+        min: 100
+        max: 1000
+      buffer:
+        min: 50
+        max: 500

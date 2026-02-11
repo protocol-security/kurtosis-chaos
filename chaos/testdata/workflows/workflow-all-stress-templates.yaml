@@ -1,0 +1,41 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Workflow
+metadata:
+  namespace: test-namespace
+  name: workflow-all-stress-templates
+spec:
+  entry: workflow-all-stress-templates-entry
+  templates:
+    - name: workflow-all-stress-templates-entry
+      templateType: Serial
+      children:
+        - stress-cpu-template
+        - stress-memory-template
+    - name: stress-cpu-template
+      templateType: StressChaos
+      deadline: 10s
+      stressChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        stressors:
+          cpu:
+            workers: 1
+            load: 25
+    - name: stress-memory-template
+      templateType: StressChaos
+      deadline: 10s
+      stressChaos:
+        selector:
+          namespaces:
+            - test-namespace
+          labelSelectors:
+            test-label-1: test-value-1
+        mode: all
+        stressors:
+          memory:
+            workers: 1
+            size: 25%

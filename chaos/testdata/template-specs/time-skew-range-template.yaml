@@ -1,0 +1,14 @@
+name: time-skew-range-template
+chaos:
+  duration:
+    value: 60s
+  time:
+    impact-selector:
+      pod-labels:
+        app: time-sensitive
+    time-offset:
+      min: -5m
+      max: 5m
+    clock-ids:
+      - CLOCK_REALTIME
+      - CLOCK_MONOTONIC

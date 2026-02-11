@@ -1,0 +1,50 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - goconst
+    - gocritic
+    - gosec
+    - errorlint
+    - testifylint
+    - lll
+
+  settings:
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+        - experimental
+      disabled-checks:
+        - whyNoLint # noisy
+        - unnamedResult # interface implementations don't need named results
+        - builtinShadow # min/max params are clearer than alternatives
+      settings:
+        hugeParam:
+          sizeThreshold: 500
+    lll:
+      line-length: 120
+    cyclop:
+      max-complexity: 15
+      package-average: 10.0
+    funlen:
+      lines: 100
+      statements: 50
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+    misspell:
+      locale: US
+
+  exclusions:
+    rules:
+      - linters:
+          - gosec
+        path: _test\.go
+
+formatters:
+  enable:
+    - gofmt
+    - gofumpt

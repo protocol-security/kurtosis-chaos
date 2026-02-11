@@ -1,0 +1,19 @@
+name: network-partition-template
+templateType: NetworkChaos
+deadline: 10s
+networkChaos:
+  selector:
+    namespaces:
+      - test-namespace
+    labelSelectors:
+      test-label-1: test-value-1
+  mode: all
+  action: partition
+  direction: both
+  target:
+    selector:
+      namespaces:
+        - test-namespace
+      labelSelectors:
+        test-label-2: test-value-2
+    mode: all

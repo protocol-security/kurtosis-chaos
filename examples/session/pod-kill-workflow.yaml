@@ -1,0 +1,11 @@
+# pod-kill-workflow uses the service-pod-kill generator to randomly select a Kurtosis
+# service and kill its pod. The generator is registered by the examples/workflow-generator
+# package and must be activated via blank import.
+#
+# The generator defaults to a 10s duration and 0s grace period. Override via the config
+# field to customize behavior.
+name: pod-kill-workflow
+type: Serial
+elements:
+  - generator-ref:
+      name: service-pod-kill
