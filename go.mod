@@ -2,11 +2,10 @@ module github.com/protocol-security/kurtosis-chaos
 
 go 1.25.0
 
-replace (
-	github.com/imdario/mergo => github.com/imdario/mergo v0.3.16
-)
+replace github.com/imdario/mergo => github.com/imdario/mergo v0.3.16
 
 require (
+	github.com/Masterminds/semver/v3 v3.3.0
 	github.com/chaos-mesh/chaos-mesh/api v0.0.0-20250722145826-93da0fbf4217
 	github.com/google/uuid v1.6.0
 	github.com/kurtosis-tech/kurtosis/api/golang v1.15.2
@@ -15,6 +14,8 @@ require (
 	github.com/stretchr/testify v1.10.0
 	github.com/urfave/cli/v2 v2.27.7
 	golang.org/x/exp v0.0.0-20240719175910-8a7402abbf56
+	golang.org/x/time v0.9.0
+	google.golang.org/grpc v1.68.1
 	k8s.io/api v0.33.1
 	k8s.io/apimachinery v0.33.1
 	k8s.io/client-go v0.33.1
@@ -23,7 +24,6 @@ require (
 )
 
 require (
-	github.com/Masterminds/semver/v3 v3.3.0 // indirect
 	github.com/adrg/xdg v0.4.0 // indirect
 	github.com/alecthomas/units v0.0.0-20211218093645-b94a6e3cc137 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
@@ -83,11 +83,9 @@ require (
 	golang.org/x/sys v0.33.0 // indirect
 	golang.org/x/term v0.32.0 // indirect
 	golang.org/x/text v0.25.0 // indirect
-	golang.org/x/time v0.9.0 // indirect
 	gomodules.xyz/jsonpatch/v2 v2.4.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20241209162323-e6fa225c2576 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20241209162323-e6fa225c2576 // indirect
-	google.golang.org/grpc v1.68.1 // indirect
 	google.golang.org/protobuf v1.36.6 // indirect
 	gopkg.in/evanphx/json-patch.v4 v4.12.0 // indirect
 	gopkg.in/inf.v0 v0.9.1 // indirect
