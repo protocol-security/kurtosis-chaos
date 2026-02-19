@@ -16,15 +16,13 @@ import (
 
 	"github.com/protocol-security/kurtosis-chaos/artifact"
 	_ "github.com/protocol-security/kurtosis-chaos/artifact/collectors"
+	"github.com/protocol-security/kurtosis-chaos/artifact/collectors/podinfo"
 	"github.com/protocol-security/kurtosis-chaos/internal/store"
 	"github.com/protocol-security/kurtosis-chaos/testutil"
 	"github.com/protocol-security/kurtosis-chaos/testutil/e2e"
 )
 
 func TestArtifactCollection_E2E(t *testing.T) {
-	ec := e2e.NewE2EContext(t, e2e.WithTimeout(5*time.Minute))
-	ctx := ec.Ctx()
-
 	enclaveName := "artifact-e2e"
 	pkgConfig := testutil.NewPackageConfig(
 		testutil.WithServer("server-1"),
@@ -32,13 +30,13 @@ func TestArtifactCollection_E2E(t *testing.T) {
 		testutil.WithServer("server-3"),
 	)
 
-	_, err := e2e.SetupKurtosisClient(
-		t, ec, pkgConfig.AsKurtosisConfig(enclaveName), e2e.WithStartPackage(),
+	env := e2e.NewTestEnvironment(t, pkgConfig.AsKurtosisConfig(enclaveName),
+		e2e.WithStartPackage(),
+		e2e.WithTimeout(5*time.Minute),
 	)
-	require.NoError(t, err)
 
-	rt, _, err := e2e.SetupRuntime(t, enclaveName)
-	require.NoError(t, err)
+	ctx := env.Ctx()
+	rt := env.Reader()
 
 	time.Sleep(10 * time.Second)
 
@@ -68,22 +66,16 @@ func TestArtifactCollection_E2E(t *testing.T) {
 }
 
 func TestArtifactRecording_E2E(t *testing.T) {
-	ec := e2e.NewE2EContext(t, e2e.WithTimeout(5*time.Minute))
-	ctx := ec.Ctx()
-
 	enclaveName := "artifact-rec-e2e"
 	pkgConfig := testutil.NewPackageConfig(
 		testutil.WithServer("server-1"),
 		testutil.WithServer("server-2"),
 	)
 
-	_, err := e2e.SetupKurtosisClient(
-		t, ec, pkgConfig.AsKurtosisConfig(enclaveName), e2e.WithStartPackage(),
-	)
-	require.NoError(t, err)
-
-	rt, _, err := e2e.SetupRuntime(t, enclaveName)
-	require.NoError(t, err)
+	env := e2e.NewTestEnvironment(t, pkgConfig.AsKurtosisConfig(enclaveName),
+		e2e.WithStartPackage(), e2e.WithTimeout(5*time.Minute))
+	ctx := env.Ctx()
+	rt := env.Reader()
 
 	time.Sleep(10 * time.Second)
 
@@ -115,7 +107,10 @@ func TestArtifactRecording_E2E(t *testing.T) {
 func verifyPodSummary(t *testing.T, s store.Store, expectedPods ...string) {
 	t.Helper()
 
-	rc, err := s.Open("all-pods.yaml")
+	sub, err := s.Store(podinfo.CollectorName)
+	require.NoError(t, err)
+
+	rc, err := sub.Open(podinfo.SummaryFilename)
 	require.NoError(t, err)
 	defer rc.Close()
 
