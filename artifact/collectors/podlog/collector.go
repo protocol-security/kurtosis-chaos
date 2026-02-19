@@ -84,13 +84,14 @@ func (p *PodLogger) Stop(ctx context.Context) error {
 // run discovers containers and fans out a streaming goroutine per container. Blocks until
 // all goroutines exit (triggered by context cancellation). A shutdown watcher goroutine
 // closes active streams so the scanners unblock.
-func (p *PodLogger) run(
-	ctx context.Context, rt runtime.Reader, wf artifact.WriterFactory,
-) error {
+func (p *PodLogger) run(ctx context.Context, rt runtime.Reader, wf artifact.WriterFactory) error {
 	log := logging.G(ctx).WithField(logging.ModuleKey, "pod-log-recorder")
 
 	pods, err := rt.ListPods(ctx, metav1.ListOptions{})
 	if err != nil {
+		if ctx.Err() != nil {
+			return nil
+		}
 		return fmt.Errorf("list pods: %w", err)
 	}
 
