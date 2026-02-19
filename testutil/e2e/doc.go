@@ -1,12 +1,10 @@
-//go:build e2e
-
-// Package e2e provides lifecycle helpers for end-to-end tests that need a running Kubernetes
-// cluster with Chaos Mesh and Kurtosis.
+// Package e2e provides a unified test environment for end-to-end tests that need a running
+// Kubernetes cluster with Chaos Mesh and Kurtosis.
 //
 // Typical usage:
 //
-//	ec := e2e.NewE2EContext(t, e2e.WithTimeout(5*time.Minute))
-//	ctx := ec.Ctx()
-//	_, err := e2e.SetupKurtosisClient(t, ec, cfg, e2e.WithStartPackage())
-//	rt, _, err := e2e.SetupRuntime(t, enclaveName)
+//	env := e2e.NewTestEnvironment(t, cfg, e2e.WithStartPackage(), e2e.WithTimeout(5*time.Minute))
+//	handle, err := env.Inject(env.Ctx(), myWorkflow)
+//	// ... assert on env.Reader() while chaos runs ...
+//	wf, err := handle.Wait(env.Ctx())
 package e2e
