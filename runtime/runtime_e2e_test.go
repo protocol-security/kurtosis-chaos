@@ -17,9 +17,6 @@ import (
 )
 
 func TestRuntimePodOperations_E2E(t *testing.T) {
-	ec := e2e.NewE2EContext(t)
-	ctx := ec.Ctx()
-
 	enclaveName := "runtime-ops-e2e"
 	pkgConfig := testutil.NewPackageConfig(
 		testutil.WithServer("server-1"),
@@ -27,15 +24,10 @@ func TestRuntimePodOperations_E2E(t *testing.T) {
 		testutil.WithServer("server-3"),
 	)
 
-	_, err := e2e.SetupKurtosisClient(
-		t, ec,
-		pkgConfig.AsKurtosisConfig(enclaveName),
-		e2e.WithStartPackage(),
-	)
-	require.NoError(t, err)
-
-	rt, _, err := e2e.SetupRuntime(t, enclaveName)
-	require.NoError(t, err)
+	env := e2e.NewTestEnvironment(t, pkgConfig.AsKurtosisConfig(enclaveName),
+		e2e.WithStartPackage())
+	ctx := env.Ctx()
+	rt := env.Reader()
 
 	time.Sleep(5 * time.Second)
 

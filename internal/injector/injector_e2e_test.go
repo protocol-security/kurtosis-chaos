@@ -11,8 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	k8sruntime "k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/client-go/kubernetes"
-	"k8s.io/client-go/tools/clientcmd"
 	k8sclient "sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/protocol-security/kurtosis-chaos/chaos"
@@ -55,35 +53,22 @@ func buildBenignStressWorkflow(
 }
 
 func TestPollingInjector_E2E(t *testing.T) {
-	ec := e2e.NewE2EContext(t, e2e.WithTimeout(5*time.Minute))
-	ctx := ec.Ctx()
-
 	enclaveName := "injector-e2e"
 	pkgConfig := testutil.NewPackageConfig(testutil.WithServer("server-1"))
 
-	_, err := e2e.SetupKurtosisClient(
-		t, ec,
-		pkgConfig.AsKurtosisConfig(enclaveName),
-		e2e.WithStartPackage(),
-	)
-	require.NoError(t, err)
-
-	kubeConfigPath := client.ResolveConfigPath("")
-	restCfg, err := clientcmd.BuildConfigFromFlags("", kubeConfigPath)
-	require.NoError(t, err)
+	env := e2e.NewTestEnvironment(t, pkgConfig.AsKurtosisConfig(enclaveName),
+		e2e.WithStartPackage(), e2e.WithTimeout(5*time.Minute))
+	ctx := env.Ctx()
+	rt := env.Reader()
 
 	scheme := k8sruntime.NewScheme()
 	require.NoError(t, v1alpha1.AddToScheme(scheme))
 	require.NoError(t, corev1.AddToScheme(scheme))
 
-	k8sClient, err := k8sclient.New(restCfg, k8sclient.Options{Scheme: scheme})
-	require.NoError(t, err)
-
-	clientset, err := kubernetes.NewForConfig(restCfg)
+	k8sClient, err := k8sclient.New(env.RestConfig(), k8sclient.Options{Scheme: scheme})
 	require.NoError(t, err)
 
 	e2eClient := client.NewClient(k8sClient)
-	rt := runtime.NewReader(enclaveName, k8sClient, clientset)
 
 	time.Sleep(5 * time.Second)
 

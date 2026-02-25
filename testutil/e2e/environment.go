@@ -21,11 +21,7 @@ import (
 	"github.com/protocol-security/kurtosis-chaos/logging"
 	"github.com/protocol-security/kurtosis-chaos/runtime"
 	"github.com/protocol-security/kurtosis-chaos/testutil"
-
-	"github.com/sirupsen/logrus"
 )
-
-const defaultTimeout = 10 * time.Minute
 
 // TestEnvironment provides a unified e2e test context with enclave lifecycle,
 // runtime access, and non-blocking chaos injection.
@@ -40,57 +36,29 @@ type TestEnvironment struct {
 	activeHandle *ChaosHandle
 }
 
-// EnvironmentOption configures a [TestEnvironment].
-type EnvironmentOption func(*environmentOptions)
-
-type environmentOptions struct {
-	timeout      time.Duration
-	logLevel     logrus.Level
-	startPackage bool
-	pollInterval time.Duration
-}
-
-// WithTimeout overrides the default 10-minute test timeout.
-func WithTimeout(d time.Duration) EnvironmentOption {
-	return func(o *environmentOptions) { o.timeout = d }
-}
-
-// WithLogLevel overrides the default debug log level.
-func WithLogLevel(lvl logrus.Level) EnvironmentOption {
-	return func(o *environmentOptions) { o.logLevel = lvl }
-}
-
 // WithStartPackage causes [NewTestEnvironment] to start the Starlark package
 // after creating the enclave.
-func WithStartPackage() EnvironmentOption {
-	return func(o *environmentOptions) { o.startPackage = true }
+func WithStartPackage() Option {
+	return func(o *options) { o.startPackage = true }
 }
 
 // WithPollInterval overrides the injector's default 5-second poll interval.
-func WithPollInterval(d time.Duration) EnvironmentOption {
-	return func(o *environmentOptions) { o.pollInterval = d }
+func WithPollInterval(d time.Duration) Option {
+	return func(o *options) { o.pollInterval = d }
 }
 
 // NewTestEnvironment creates a fully-wired e2e test environment. It creates a
 // Kurtosis enclave, sets up a [runtime.Reader], and prepares a chaos injector.
 // Enclave destruction and chaos abort are registered via t.Cleanup.
-func NewTestEnvironment(t *testing.T, cfg testutil.E2EConfig, opts ...EnvironmentOption) *TestEnvironment {
+func NewTestEnvironment(t *testing.T, cfg testutil.E2EConfig, opts ...Option) *TestEnvironment {
 	t.Helper()
 
-	o := environmentOptions{timeout: defaultTimeout, logLevel: logrus.DebugLevel}
+	var o options
 	for _, opt := range opts {
 		opt(&o)
 	}
 
-	// Context with timeout + structured logging.
-	ctx, cancel := context.WithTimeout(context.Background(), o.timeout)
-	t.Cleanup(cancel)
-
-	logger, err := logging.CreateNewLogger(logging.WithLogLevel(o.logLevel))
-	if err != nil {
-		t.Fatalf("e2e: creating logger: %v", err)
-	}
-	ctx = logging.WithLogger(ctx, logger.WithField("test", t.Name()))
+	ctx := NewTestContext(t, opts...)
 	log := logging.G(ctx).WithField(logging.EnclaveKey, cfg.EnclaveName)
 
 	// Kurtosis enclave creation + cleanup.

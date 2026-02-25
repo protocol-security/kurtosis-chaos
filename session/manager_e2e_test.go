@@ -3,7 +3,6 @@
 package session
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,7 +11,6 @@ import (
 	"time"
 
 	"github.com/chaos-mesh/chaos-mesh/api/v1alpha1"
-	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
 
 	// initialize registries
@@ -22,33 +20,10 @@ import (
 
 	"github.com/protocol-security/kurtosis-chaos/chaos"
 	"github.com/protocol-security/kurtosis-chaos/kurtosis"
-	"github.com/protocol-security/kurtosis-chaos/logging"
 	"github.com/protocol-security/kurtosis-chaos/testutil"
+	"github.com/protocol-security/kurtosis-chaos/testutil/e2e"
 	"github.com/protocol-security/kurtosis-chaos/value"
 )
-
-func setupTestContext(t *testing.T) context.Context {
-	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
-	t.Cleanup(cancel)
-	logger, err := logging.CreateNewLogger(logging.WithLogLevel(logrus.DebugLevel))
-	require.NoError(t, err)
-	return logging.WithLogger(ctx, logger.WithField("test", t.Name()))
-}
-
-// cleanupEnclaves destroys the named enclaves immediately and registers a deferred cleanup.
-func cleanupEnclaves(t *testing.T, ctx context.Context, names ...string) {
-	t.Helper()
-	engine := kurtosis.NewEngine()
-	for _, name := range names {
-		_ = engine.DestroyEnclave(ctx, name)
-	}
-	t.Cleanup(func() {
-		for _, name := range names {
-			_ = engine.DestroyEnclave(ctx, name)
-		}
-	})
-}
 
 func testRootDir(t *testing.T) string {
 	t.Helper()
@@ -109,13 +84,13 @@ func newPodKillGenerator(t *testing.T, podNames []string) chaos.WorkflowGenerato
 // TestClient_ExperimentDirectoryIsolation_E2E verifies that two experiments write artifacts
 // to separate subdirectories under the client's root.
 func TestClient_ExperimentDirectoryIsolation_E2E(t *testing.T) {
-	ctx := setupTestContext(t)
+	ctx := e2e.NewTestContext(t, e2e.WithTimeout(15*time.Minute))
 	rootDir := testRootDir(t)
 	cfg := newTestConfig(t)
 	gen := newBenignGenerator(t, []string{"server-1", "server-2"})
 	gen2 := newPodKillGenerator(t, []string{"server-2"})
 
-	cleanupEnclaves(t, ctx, "enclave-a", "enclave-b")
+	e2e.CleanupEnclaves(t, ctx, "enclave-a", "enclave-b")
 
 	sc, err := NewClient(rootDir, WithSkipVersionValidation(true))
 	require.NoError(t, err)
@@ -146,12 +121,12 @@ func TestClient_ExperimentDirectoryIsolation_E2E(t *testing.T) {
 // TestClient_MultipleExperiments_E2E verifies that a single client can run multiple experiments
 // with different enclave names, each producing its own artifact subdirectory.
 func TestClient_MultipleExperiments_E2E(t *testing.T) {
-	ctx := setupTestContext(t)
+	ctx := e2e.NewTestContext(t, e2e.WithTimeout(15*time.Minute))
 	rootDir := testRootDir(t)
 	cfg := newTestConfig(t)
 	gen := newBenignGenerator(t, []string{"server-1", "server-2"})
 
-	cleanupEnclaves(t, ctx, "run-1", "run-2")
+	e2e.CleanupEnclaves(t, ctx, "run-1", "run-2")
 
 	sc, err := NewClient(rootDir, WithSkipVersionValidation(true))
 	require.NoError(t, err)
@@ -181,10 +156,10 @@ func TestClient_MultipleExperiments_E2E(t *testing.T) {
 // TestClient_EnclaveNameOverlap_E2E verifies that creating an experiment with an enclave
 // name that already exists returns an error from the kurtosis client.
 func TestClient_EnclaveNameOverlap_E2E(t *testing.T) {
-	ctx := setupTestContext(t)
+	ctx := e2e.NewTestContext(t, e2e.WithTimeout(15*time.Minute))
 	cfg := newTestConfig(t)
 
-	cleanupEnclaves(t, ctx, "overlap-test")
+	e2e.CleanupEnclaves(t, ctx, "overlap-test")
 
 	sc, err := NewClient(t.TempDir(), WithSkipVersionValidation(true))
 	require.NoError(t, err)
@@ -206,11 +181,11 @@ func TestClient_EnclaveNameOverlap_E2E(t *testing.T) {
 // TestClient_ParallelExperiments_E2E runs experiments concurrently to verify that the K8s
 // client, enclave lifecycle, and artifact writes don't interfere.
 func TestClient_ParallelExperiments_E2E(t *testing.T) {
-	ctx := setupTestContext(t)
+	ctx := e2e.NewTestContext(t, e2e.WithTimeout(15*time.Minute))
 	rootDir := testRootDir(t)
 	cfg := newTestConfig(t)
 
-	cleanupEnclaves(t, ctx, "enclave-0", "enclave-1", "enclave-2")
+	e2e.CleanupEnclaves(t, ctx, "enclave-0", "enclave-1", "enclave-2")
 
 	sc, err := NewClient(rootDir, WithSkipVersionValidation(true))
 	require.NoError(t, err)
